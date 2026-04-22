@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netzwerktechnik Lern-Tool</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f4f4f9; padding: 20px; line-height: 1.6; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #333; }
+        .card { border-bottom: 1px solid #eee; padding: 15px 0; }
+        .question { font-weight: bold; color: #2c3e50; display: block; margin-bottom: 5px; }
+        .answer { color: #27ae60; background: #e8f5e9; padding: 10px; border-radius: 5px; display: none; margin-top: 10px; }
+        .controls { position: sticky; top: 0; background: white; padding: 10px 0; border-bottom: 2px solid #3498db; margin-bottom: 20px; text-align: center; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; border: none; border-radius: 5px; transition: 0.3s; }
+        .btn-show { background-color: #3498db; color: white; }
+        .btn-hide { background-color: #e74c3c; color: white; margin-left: 10px; }
+        button:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Netzwerktechnik Test-Trainer</h1>
+    
+    <div class="controls">
+        <button class="btn-show" onclick="toggleAll(true)">Alle Antworten zeigen</button>
+        <button class="btn-hide" onclick="toggleAll(false)">Alle Antworten verstecken</button>
+        <p><small>Tipp: Klicke auf eine einzelne Frage, um nur deren Antwort zu sehen!</small></p>
+    </div>
+
+    <div id="quiz-content"></div>
+</div>
+
+<script>
+    const data = [
+        {f: "Was ist ein Repeater?", a: "Ein Kopplungselemt, dass Signale verstärkt."},
+        {f: "Wie viele Ports hat der Repeater im einfachsten Fall?", a: "2"},
+        {f: "Auf welcher Schicht arbeitet der Repeater?", a: "1. OSI-Schicht"},
+        {f: "Wie lautet die Repeater-Regel?", a: "5-4-3; Es dürfen nicht mehr als fünf (5) Kabelsegmente verbunden werden. Dafür werden vier (4) Repeater eingesetzt. An nur drei (3) Segmenten dürfen Endstationen angeschlossen werden."},
+        {f: "Was ist ein Hub?", a: "Ein Kopplungselement, dass ein Signal nimmt und dann an alle broadcastet."},
+        {f: "Auf welcher Schicht arbeitet der Hub?", a: "1. OSI-Schicht"},
+        {f: "Auf welche Funktion sind Hubs beschränkt?", a: "Auf eine reine Verteiler-Funktion."},
+        {f: "Was macht der Hub mit Datenpaketen?", a: "Leitet es an alle Ports weiter."},
+        {f: "Was macht man, wenn die Anschlüsse an einem Hub für die Anzahl der Netzwerk-Stationen nicht ausreicht?", a: "Man schließt einen 2. an."},
+        {f: "Nenne Vorteile vom Hub:", a: "Sie sind einfach und kostengünstig herzustellen."},
+        {f: "Nenne Nachteile vom Hub:", a: "Durch das broadkasten des Hubs, können angeschlossene Stionen nur senden, wenn der Hub gerade nicht sendet, sonst kommt es zu kollisionen."},
+        {f: "Was ist ein Medienkonverter?", a: "Er kann zwischen vielen unterschiedlichen Kabeltypen übersetzen."},
+        {f: "Ist eine Umsetzung zwischen verschiedenen Ethernet-Varianten (z. B. 10 MBit und 100 MBit) möglich?", a: "Nein"},
+        {f: "Zwischen welchen Medien erfolgt die Umsetzung bei Medienkonverter?", a: "z.B. Koaxialkabel, Twisted-Pair, Glasfaserkabel"},
+        {f: "Was ist eine Bridge?", a: "Ein kopplungselement, dass ein Netzwerk in 2 Teile teilt."},
+        {f: "Auf welcher Schicht arbeitet die Bridge?", a: "2. OSI-Schicht"},
+        {f: "Vorteile der Bridge:", a: "Sie kann ein überlastets System in aufteilen, dabei bleiben Störungen, Kollisionen, fehlerhafte Pakete und der Datenverkehr innerhalb desSegments und belasten das andere Segment nicht."},
+        {f: "Was ist ein Switch:", a: "Er ist ein Kopplungselement, das mehrere Stationen in einem Netzwerk miteinander verbindet."},
+        {f: "Auf welcher Topologie basiert ein Switch?", a: "Sternen-Topologie"},
+        {f: "Erkläre die Funktion des Switch:", a: "Ähnlich wie ein Hub, nur das er direkte Verbindungen mit Stationen herstellen kann."},
+        {f: "Auf welcher Schicht arbeitet der Switch?", a: "2. OSI-Schicht"},
+        {f: "Wodurch unterscheiden sich Switches?", a: "Anzahl der speicherbaren MAC-Adressen für die Quell- und Zielports, Verfahren, wann ein empfangenes Datenpaket weitervermittelt wird (Switching-Verfahren), Latenz (Verzögerungszeit) der vermittelten Datenpakete"},
+        {f: "Was merkt sich ein Switch?", a: "Er merkt sich die MAC-Adressen einzelner Stationen."},
+        {f: "Was ist ein Layer3 Switch", a: "Ein teuerer Switch der auch auf der 3. OSI-Schicht arbeitet und mit IP-Adressen arbeiten kann."},
+        {f: "Was ist ein Router mit Switching-Funktion?", a: "Layer 3-Switch"},
+        {f: "Was ist ein Switch mit Routing-Funktion?", a: "Layer 3-Switch"},
+        {f: "Nenne Vorteile von Layer-3-Switch (gegenüber Router):", a: "geringere Gerätekosten, geringere Verzögerungszeit, höherer Durchsatz, einfachere Administration, hohe Flexibilität, mehr Ports"},
+        {f: "Welche Switching Verfahren gibt es?", a: "Cut-Through, Store-and-Forward, Kombination aus Cut-Through und Store-and-Forward, Fragment-Free"},
+        {f: "Erkläre das Cut-Through Verfahren:", a: "Schickt das Paket ohne Prüfung einfach durch."},
+        {f: "Vorteile des Cut-Through Verfahrens:", a: "Latenz, die Verzögerungszeit, zwischen Empfangen und Weiterleiten ist äußerst gering."},
+        {f: "Nachteile des Cut-Through Verfahrens:", a: "Fehlerhafte Datenpakete werden nicht erkannt."},
+        {f: "Erkläre das Store-and-Forward Verfahren:", a: "Nimmt das Paket an, speichert es zwischen, überprüft es, schickt es bei keinen Fehlern durch."},
+        {f: "Vorteile des Store-and-Forward Verfahrens:", a: "Fehlerhafte Datenpakete können aussortiert werden."},
+        {f: "Nachteile des Store-and-Forward Verfahrens:", a: "Verursacht eine Verzögerung, abhängig von der Größe des Datenpaketes."},
+        {f: "Erkläre die Kombination aus Cut-Through und Store-and-Forward Verfahren:", a: "Ohne häufige Fehler wird Cut-Through verwendet, häufen sich Fehler wird Store-and-Forward verwendet."},
+        {f: "Erkläre das Fragment-Free Verfahren:", a: "Die ersten 64 Bits werden überprüft, weil hier die haüfigsten Fehler passieren, sind diese in Ordnung wird das Paket durchgeschickt."},
+        {f: "Was ist eine Kollisionsdomäne?", a: "Ein Ort, speziell in einem Port eines Switches, in dem es zu Kollisionen kommt."},
+        {f: "Was passiert, wenn der Datenverkehr über einen Switch in einem Netzwerk ständig nur zu einer einzigen Station fließt?", a: "Da ein Switch nur eine geringe Anzahl an Datenpaketn zwischspeicher kann, verwirft er irgendwann eigehende Datenpakete oder erzeugt Kollisionen."},
+        {f: "Was bedeutet switching?", a: "Es ist ein Mechanisssmus in einem Switch, der Datenpakete zwischen Eingang und Ausgang weiterleitet."},
+        {f: "Wo werden die MAC-Adressen von Sender und Empfänger beim Switch gespeichert?", a: "MAC-Tabelle (FDB, Forwarding Database)"},
+        {f: "Was ist die Latenzzeit?", a: "Die Verarbeitungszeit eines Switches."},
+        {f: "Was verstht man unter flow-control?", a: "Hier wird, um den Worst-Case zu vermeiden, bei einem überlasteten Switch, wenn der Puffer vorm überlaufen steht, eine Pause-Frame an das angeschlossene Geräte gesendet."},
+        {f: "Was ist ein Router?", a: "Ein Gerät, dass verschiede Netzwerke verbindet."},
+        {f: "Wozu gibt es eine Routing Tabelle?", a: "Sie hilft dem Router die optimale Route zu finden"},
+        {f: "Wie wird die Routing Tabelle gewartet?", a: "Entweder statisch (manuell durch Admin) oder dynamisch (durch Routing-Protokolle wie RIP/OSPF)."},
+        {f: "Beschreibe die Aufgabe des Routers:", a: "Er soll Datenpakete zwischen Netzwerken verschicken"},
+        {f: "Was bedeutet routing?", a: "Die optimale Wegfindung für ein Datenpaket anhand von einigen Kriterien."},
+        {f: "Welche Angabe enthält die Routing Tabelle?", a: "Sie enthält eine umfassende und aktuelle Wegbeschreibung des Netzwerks."},
+        {f: "Welche Routenwahlmethoden gibt es?", a: "Distance-Vector-Algorithmus (DVA), Link-Status-Algorithmus (LSA)"},
+        {f: "Beschreibe den LSA:", a: "Er bestimmt die Route anhand dem Status der Verbindungen, also deren Verfügbarkeit und Geschwindigkeit. Der Router kennt das gesammte Netzwerk."},
+        {f: "Beschreibe den DVA:", a: "Er ermittelt die optimale Route anhand einiger Kriterien. Der Router tauscht sich aber regelmässig mit den Nachberroutern die Routingtabelle aus."},
+        {f: "Was ist RIP?", a: "Ein Distance-Vector-Routing-Protokoll. Es ist das einfachste und meist genutzte Routing-Protokoll."},
+        {f: "Was ist ein Gateway?", a: "Er koppelt die unterschiedlichen Protokolle und Übertragungsverfahren miteinander."},
+        {f: "Was berücksichtigt das Gateway beim Übergang zwischen zwei Netzen?", a: "Protokolle, Adressierung, Übertragungsgeschwindigkeit, physikalische Bedingungen (Übertragungsmedium)"}
+    ];
+
+    const container = document.getElementById('quiz-content');
+
+    data.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <span class="question" onclick="toggleSingle(${index})">F: ${item.f}</span>
+            <div class="answer" id="ans-${index}">A: ${item.a}</div>
+        `;
+        container.appendChild(card);
+    });
+
+    function toggleAll(show) {
+        document.querySelectorAll('.answer').forEach(el => {
+            el.style.display = show ? 'block' : 'none';
+        });
+    }
+
+    function toggleSingle(id) {
+        const el = document.getElementById('ans-' + id);
+        el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+    }
+</script>
+
+</body>
+</html>
